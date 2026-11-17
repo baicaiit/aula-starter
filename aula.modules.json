@@ -1,0 +1,6 @@
+[
+  {"name":"ai","path":"github.com/duxweb/aula-modules/ai","version":"v0.1.0"},
+  {"name":"install","path":"github.com/duxweb/aula-modules/install","version":"v0.1.0"},
+  {"name":"knowledge","path":"github.com/duxweb/aula-modules/knowledge","version":"v0.1.0"},
+  {"name":"system","path":"github.com/duxweb/aula-modules/system","version":"v0.1.0"}
+]

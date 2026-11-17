@@ -1,0 +1,21 @@
+{
+  "root": "page",
+  "elements": {
+    "page": {
+      "type": "Page",
+      "props": {},
+      "children": [
+        "status"
+      ]
+    },
+    "status": {
+      "type": "MetricCard",
+      "props": {
+        "label": "Example module",
+        "value": "Ready",
+        "tone": "success"
+      },
+      "children": []
+    }
+  }
+}
