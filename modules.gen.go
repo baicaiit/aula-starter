@@ -4,9 +4,11 @@ package main
 import (
 	"github.com/duxweb/aula"
 	module0 "github.com/duxweb/aula-modules/ai"
-	module1 "github.com/duxweb/aula-modules/install"
-	module2 "github.com/duxweb/aula-modules/knowledge"
-	module3 "github.com/duxweb/aula-modules/system"
+	module1 "github.com/duxweb/aula-modules/data"
+	module2 "github.com/duxweb/aula-modules/extensions"
+	module3 "github.com/duxweb/aula-modules/install"
+	module4 "github.com/duxweb/aula-modules/knowledge"
+	module5 "github.com/duxweb/aula-modules/system"
 )
 
 func projectModules() []aula.Module {
@@ -15,5 +17,7 @@ func projectModules() []aula.Module {
 		module1.Module{},
 		module2.Module{},
 		module3.Module{},
+		module4.Module{},
+		module5.Module{},
 	}
 }

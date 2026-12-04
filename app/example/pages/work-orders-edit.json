@@ -1,0 +1,127 @@
+{
+  "root": "form",
+  "elements": {
+    "form": {
+      "type": "FormPage",
+      "props": {
+        "resource": "work-orders",
+        "title": {
+          "$t": "example.page.work_orders.edit.title"
+        },
+        "valuesPath": "/values",
+        "id": {
+          "$state": "/drawer/id"
+        }
+      },
+      "children": [
+        "title",
+        "description",
+        "priority",
+        "status"
+      ],
+      "on": {
+        "saved": {
+          "action": "closeDrawer",
+          "params": {}
+        }
+      }
+    },
+    "title": {
+      "type": "FormField",
+      "props": {
+        "name": "title",
+        "label": {
+          "$t": "example.field.title"
+        },
+        "required": true,
+        "value": {
+          "$bindState": "/values/title"
+        }
+      },
+      "children": []
+    },
+    "description": {
+      "type": "FormField",
+      "props": {
+        "name": "description",
+        "label": {
+          "$t": "example.field.description"
+        },
+        "widget": "Textarea",
+        "rows": 5,
+        "value": {
+          "$bindState": "/values/description"
+        }
+      },
+      "children": []
+    },
+    "priority": {
+      "type": "FormField",
+      "props": {
+        "name": "priority",
+        "label": {
+          "$t": "example.dataset.work_orders.priority"
+        },
+        "value": {
+          "$bindState": "/values/priority"
+        },
+        "widget": "Select",
+        "options": [
+          {
+            "label": {
+              "$t": "example.dataset.work_orders.priority.low"
+            },
+            "value": "low"
+          },
+          {
+            "label": {
+              "$t": "example.dataset.work_orders.priority.normal"
+            },
+            "value": "normal"
+          },
+          {
+            "label": {
+              "$t": "example.dataset.work_orders.priority.high"
+            },
+            "value": "high"
+          }
+        ]
+      },
+      "children": []
+    },
+    "status": {
+      "type": "FormField",
+      "props": {
+        "name": "status",
+        "label": {
+          "$t": "example.dataset.work_orders.status"
+        },
+        "value": {
+          "$bindState": "/values/status"
+        },
+        "widget": "Select",
+        "options": [
+          {
+            "label": {
+              "$t": "example.dataset.work_orders.status.open"
+            },
+            "value": "open"
+          },
+          {
+            "label": {
+              "$t": "example.dataset.work_orders.status.in_progress"
+            },
+            "value": "in_progress"
+          },
+          {
+            "label": {
+              "$t": "example.dataset.work_orders.status.closed"
+            },
+            "value": "closed"
+          }
+        ]
+      },
+      "children": []
+    }
+  }
+}

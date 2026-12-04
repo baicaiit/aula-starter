@@ -1,0 +1,185 @@
+{
+  "root": "list",
+  "elements": {
+    "list": {
+      "type": "ListPage",
+      "props": {
+        "resource": "work-orders",
+        "title": {
+          "$t": "example.work_order"
+        },
+        "statePath": "/list",
+        "search": {
+          "placeholder": {
+            "$t": "example.page.work_orders.search"
+          }
+        },
+        "columns": [
+          {
+            "field": "title",
+            "label": {
+              "$t": "example.field.title"
+            }
+          },
+          {
+            "field": "description",
+            "label": {
+              "$t": "example.field.description"
+            },
+            "truncate": true
+          },
+          {
+            "field": "department_id",
+            "label": {
+              "$t": "example.field.department_id"
+            }
+          },
+          {
+            "field": "actions",
+            "kind": "actions",
+            "label": {
+              "$t": "example.label.actions"
+            }
+          }
+        ],
+        "activeRow": {
+          "$bindState": "/list/row"
+        }
+      },
+      "children": [],
+      "slots": {
+        "actions": [
+          "create"
+        ],
+        "rowActions": [
+          "show",
+          "edit",
+          "confirmDelete"
+        ]
+      }
+    },
+    "create": {
+      "type": "Button",
+      "props": {
+        "label": {
+          "$t": "example.action.create"
+        }
+      },
+      "visible": {
+        "$can": "example.work_order.create"
+      },
+      "on": {
+        "press": {
+          "action": "openDrawer",
+          "params": {
+            "src": "/admin/assets/example/pages/work-orders-create.json",
+            "mode": "drawer",
+            "size": "md"
+          }
+        }
+      },
+      "children": []
+    },
+    "show": {
+      "type": "Button",
+      "props": {
+        "label": {
+          "$t": "example.action.show"
+        },
+        "icon": "file-02"
+      },
+      "visible": {
+        "$can": "example.work_order.show"
+      },
+      "on": {
+        "press": {
+          "action": "openDrawer",
+          "params": {
+            "name": "example.work_order.show",
+            "title": { "$t": "example.page.work_orders.show.title" },
+            "id": { "$state": "/list/row/id" }
+          }
+        }
+      },
+      "children": []
+    },
+    "edit": {
+      "type": "Button",
+      "props": {
+        "label": {
+          "$t": "example.action.edit"
+        },
+        "icon": "edit"
+      },
+      "visible": {
+        "$and": [
+          {
+            "$can": "example.work_order.show"
+          },
+          {
+            "$can": "example.work_order.edit"
+          },
+          {
+            "$item": "writable"
+          }
+        ]
+      },
+      "on": {
+        "press": {
+          "action": "openDrawer",
+          "params": {
+            "src": "/admin/assets/example/pages/work-orders-edit.json",
+            "id": {
+              "$state": "/list/row/id"
+            },
+            "mode": "drawer",
+            "size": "md"
+          }
+        }
+      },
+      "children": []
+    },
+    "delete": {
+      "type": "Button",
+      "props": {
+        "label": {
+          "$t": "example.action.delete"
+        },
+        "icon": "delete-02"
+      },
+      "children": []
+    },
+    "confirmDelete": {
+      "type": "Popconfirm",
+      "props": {
+        "title": {
+          "$t": "example.work_order.delete_title"
+        }
+      },
+      "visible": {
+        "$and": [
+          {
+            "$can": "example.work_order.delete"
+          },
+          {
+            "$item": "writable"
+          }
+        ]
+      },
+      "children": [
+        "delete"
+      ],
+      "on": {
+        "confirm": {
+          "action": "delete",
+          "params": {
+            "resource": "work-orders",
+            "id": {
+              "$state": "/list/row/id"
+            }
+          }
+        }
+      }
+    }
+  }
+}

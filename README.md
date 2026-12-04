@@ -1,6 +1,6 @@
 # Aula Starter
 
-Aula Starter combines Aula core, the system/install/ai/knowledge source modules and a small example module.
+Aula Starter combines Aula core, the system/install/ai/knowledge/data/extensions source modules and a small example module.
 
 > Release status: the versioned Aula, official module, and Runa AI tool dependencies in `go.mod` are not yet available from the public Go proxy. A public clean checkout cannot run until those releases are published. For local cross-repository development, see the [Aula development guide](https://github.com/duxweb/aula/blob/main/docs/development.md).
 

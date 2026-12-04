@@ -11,8 +11,12 @@
     "status": {
       "type": "MetricCard",
       "props": {
-        "label": "Example module",
-        "value": "Ready",
+        "label": {
+          "$t": "example.status.module"
+        },
+        "value": {
+          "$t": "example.status.ready"
+        },
         "tone": "success"
       },
       "children": []
