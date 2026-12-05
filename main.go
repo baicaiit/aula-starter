@@ -6,7 +6,6 @@ import (
 	"os"
 
 	"github.com/duxweb/aula"
-	"github.com/duxweb/aula-starter/app/example"
 	"github.com/duxweb/runa"
 	"github.com/duxweb/runa/auth"
 	"github.com/duxweb/runa/cache"
@@ -55,7 +54,7 @@ func main() {
 			aula.WithSetup(aula.SetupConfig{Root: root}),
 			aula.WithPlugins(plugins),
 			aula.WithFrontend(frontendConfig(root)),
-			aula.WithModules(append(projectModules(), example.Module{})...),
+			aula.WithModules(projectModules()...),
 		),
 	)
 	if err := app.Run(context.Background()); err != nil {

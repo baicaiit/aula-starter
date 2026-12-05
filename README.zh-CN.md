@@ -1,6 +1,6 @@
 # Aula Starter
 
-Aula Starter 集成 Aula core 及 system、install、ai、knowledge、data、extensions 官方模块与示例模块。
+Aula Starter 集成 Aula core 及 system、install、ai、knowledge、data、extensions 官方模块。
 
 > 发布状态：`go.mod` 引用的 Aula、官方模块和 Runa AI tool 版本目前无法从公开 Go proxy 下载。发布这些依赖前，外部开发者无法通过干净克隆直接运行。跨仓库本地开发请参考 [Aula 开发说明](https://github.com/duxweb/aula/blob/main/docs/development.md)。
 
