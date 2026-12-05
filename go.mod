@@ -93,6 +93,7 @@ require (
 	github.com/cloudwego/eino-ext/components/model/qwen v0.1.9 // indirect
 	github.com/cloudwego/eino-ext/libs/acl/openai v0.1.17 // indirect
 	github.com/cohesion-org/deepseek-go v1.3.4 // indirect
+	github.com/dslipak/pdf v0.0.2
 	github.com/dustin/go-humanize v1.0.1 // indirect
 	github.com/duxweb/oro v0.1.3 // indirect
 	github.com/duxweb/runa/ai v0.1.4 // indirect
