@@ -8,13 +8,23 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/duxweb/aula"
 )
 
+func envBool(key string) bool {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv(key))) {
+	case "1", "true", "yes", "on":
+		return true
+	default:
+		return false
+	}
+}
+
 func pluginConfig(root string) (aula.PluginConfig, error) {
-	config := aula.PluginConfig{Market: os.Getenv("AULA_MODULE_MARKET"), TrustedKeys: map[string]ed25519.PublicKey{}}
-	keys := os.Getenv("AULA_PLUGIN_KEYS")
+	config := aula.PluginConfig{Market: strings.TrimSpace(os.Getenv("AULA_MODULE_MARKET")), TrustedKeys: map[string]ed25519.PublicKey{}}
+	keys := strings.TrimSpace(os.Getenv("AULA_PLUGIN_KEYS"))
 	explicit := keys != ""
 	if keys == "" {
 		keys = filepath.Join(root, "config", "plugin-keys.json")
@@ -25,21 +35,25 @@ func pluginConfig(root string) (aula.PluginConfig, error) {
 	if err != nil && !(!explicit && errors.Is(err, os.ErrNotExist)) {
 		return config, err
 	}
-	if len(data) > 0 {
+	if len(strings.TrimSpace(string(data))) > 0 {
 		var values map[string]string
 		if err := json.Unmarshal(data, &values); err != nil {
 			return config, err
 		}
-		for id, value := range values {
-			key, err := base64.StdEncoding.DecodeString(value)
-			if err != nil || len(key) != ed25519.PublicKeySize || id == "" {
+		for rawID, rawValue := range values {
+			id := strings.TrimSpace(rawID)
+			if id == "" || id != rawID {
+				return config, fmt.Errorf("invalid plugin public key id %q", rawID)
+			}
+			key, err := base64.StdEncoding.DecodeString(strings.TrimSpace(rawValue))
+			if err != nil || len(key) != ed25519.PublicKeySize {
 				return config, fmt.Errorf("invalid plugin public key %q", id)
 			}
 			config.TrustedKeys[id] = ed25519.PublicKey(key)
 		}
 	}
-	if os.Getenv("AULA_ALLOW_UNSIGNED_PLUGINS") == "true" {
-		if os.Getenv("AULA_DEV") != "true" {
+	if envBool("AULA_ALLOW_UNSIGNED_PLUGINS") {
+		if !envBool("AULA_DEV") {
 			return config, errors.New("unsigned plugins require AULA_DEV=true")
 		}
 		config.AllowUnsigned = true
