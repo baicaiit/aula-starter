@@ -1,0 +1,90 @@
+# Aula starter deployment.
+#
+# Default (SQLite):
+#   AULA_INSTALL_TOKEN="$(openssl rand -hex 32)" docker compose up -d --build
+#   open http://localhost:8080/install and paste the token
+#
+# With MySQL 8 / PostgreSQL 16 (also reachable at host `mysql` / `postgres`):
+#   docker compose --profile mysql up -d --build
+#   docker compose --profile postgres up -d --build
+#
+# Compose reads a local `.env` automatically, so a `.env` file can hold
+# AULA_INSTALL_TOKEN, MYSQL_PASSWORD, POSTGRES_PASSWORD, etc.
+# The setup token is only needed until storage/install.lock exists.
+
+services:
+  aula:
+    build:
+      context: .
+    image: aula-starter:${AULA_VERSION:-latest}
+    container_name: aula
+    restart: unless-stopped
+    # Reap zombie processes and forward SIGTERM properly.
+    init: true
+    ports:
+      - "${AULA_PORT:-8080}:8080"
+    environment:
+      AULA_ROOT: /app
+      AULA_ADDR: ":8080"
+      # Restarts inside Docker must delegate to the container supervisor.
+      AULA_RESTART_MODE: supervisor
+      # Required by /install on first run; empty (unset) once the wizard has
+      # written storage/install.lock.
+      AULA_INSTALL_TOKEN: ${AULA_INSTALL_TOKEN:-}
+      # Optional: replace config/ai.key so encrypted AI credentials survive
+      # even if config/ is not persisted.
+      AULA_AI_ENCRYPTION_KEY: ${AULA_AI_ENCRYPTION_KEY:-}
+    volumes:
+      # On Linux, make these writable by the container user (uid 10001):
+      #   sudo chown -R 10001:10001 config storage plugins
+      - ./config:/app/config
+      - ./storage:/app/storage
+      - ./plugins:/app/plugins
+
+  mysql:
+    image: mysql:8.4
+    container_name: aula-mysql
+    profiles: ["mysql"]
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-aula}
+      MYSQL_USER: ${MYSQL_USER:-aula}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-aula}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-aula-root}
+    command:
+      - "--character-set-server=utf8mb4"
+      - "--collation-server=utf8mb4_unicode_ci"
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent -p\"$$MYSQL_ROOT_PASSWORD\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: aula-postgres
+    profiles: ["postgres"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-aula}
+      POSTGRES_USER: ${POSTGRES_USER:-aula}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aula}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  mysql-data:
+  postgres-data:

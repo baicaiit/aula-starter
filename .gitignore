@@ -12,3 +12,5 @@ go.local.sum
 /.aula-plugin-*/
 
 /config/*.key
+
+/.env

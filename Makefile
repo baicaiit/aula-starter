@@ -18,7 +18,11 @@ LDFLAGS = -s -w
 TARGETS = darwin/arm64 darwin/amd64 linux/amd64 linux/arm64 windows/amd64 windows/arm64
 BIN     = aula-starter
 
-.PHONY: build install run test cover fmt fmt-check vet release docker clean
+# environment or command-line value still wins: make run AULA_INSTALL_TOKEN=...
+AULA_INSTALL_TOKEN ?= $(shell sed -n 's/^AULA_INSTALL_TOKEN=//p' .env 2>/dev/null | tail -n 1)
+export AULA_INSTALL_TOKEN
+
+.PHONY: build install run test cover fmt fmt-check vet release docker token mysql postgres clean
 
 build:
 	CGO_ENABLED=0 go build -trimpath -ldflags="$(LDFLAGS)" -o $(BIN) .
@@ -64,8 +68,25 @@ release:
 		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch go build -trimpath -ldflags="$(LDFLAGS)" -o dist/$(BIN)-$$os-$$arch$$ext . || exit 1; \
 	done
 
+# Generate a high-entropy AULA_INSTALL_TOKEN (required by /install on first
+# run), print it, and persist it in .env (created from .env.example if
+# missing) so docker compose picks it up automatically.
+token:
+	@token=$$(openssl rand -hex 32); \
+	[ -f .env ] || cp .env.example .env; \
+	awk -v t="$$token" '/^AULA_INSTALL_TOKEN=/ { print "AULA_INSTALL_TOKEN=" t; found=1; next } { print } END { if (!found) print "AULA_INSTALL_TOKEN=" t }' .env > .env.tmp && mv .env.tmp .env; \
+	echo "$$token"
+
 docker:
 	docker build -t $(BIN):$(VERSION) .
+
+# Start only the optional MySQL 8 container
+mysql:
+	docker compose --profile mysql up -d mysql
+
+# Start only the optional PostgreSQL 16 container
+postgres:
+	docker compose --profile postgres up -d postgres
 
 clean:
 	rm -rf $(BIN) dist coverage.out

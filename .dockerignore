@@ -1,0 +1,17 @@
+# Keep the build context small and local secrets out of it.
+.git
+.github
+dist
+data
+storage
+plugins
+config
+web
+.env
+*.key
+go.work
+go.work.sum
+go.local.mod
+go.local.sum
+coverage.out
+aula-starter
