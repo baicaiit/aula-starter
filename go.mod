@@ -3,7 +3,7 @@ module github.com/duxweb/aula-starter
 go 1.27.3
 
 require (
-	github.com/duxweb/aula v0.1.1
+	github.com/duxweb/aula v0.1.2
 	github.com/duxweb/aula-modules/ai v0.1.2
 	github.com/duxweb/aula-modules/data v0.1.2
 	github.com/duxweb/aula-modules/extensions v0.1.2
