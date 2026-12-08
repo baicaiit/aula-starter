@@ -187,8 +187,8 @@ github.com/duxweb/aula-modules/data v0.1.2 h1:KPLYAyJA1sPKeEhFalJaqB11GVNuCMNhJS
 github.com/duxweb/aula-modules/data v0.1.2/go.mod h1:HJ6C2tuAlI5q/fngj1Ps8KclGX9M3v8fIM2QPU/TPHs=
 github.com/duxweb/aula-modules/extensions v0.1.2 h1:Rq7bLYO5NZ0my04LNI6/e8cTUAOEzcyai5ribB04wHc=
 github.com/duxweb/aula-modules/extensions v0.1.2/go.mod h1:/3CURm2PzhKvIgQEzeXACKUMO3cujlrX9OH7XA8WfqI=
-github.com/duxweb/aula-modules/install v0.1.2 h1:ZBArnanLEXsfw0NLulLOsp5sL7Wu7jjbYTkN5GJVe7Q=
-github.com/duxweb/aula-modules/install v0.1.2/go.mod h1:3Mel1NlvEUMSmR8ybxxzv6XwCA21ES6gKNpwSfKJZZQ=
+github.com/duxweb/aula-modules/install v0.1.3 h1:Zjc+yHeRNmK+fDI6/eak4VIg+zHntiDWCKCziylPRuI=
+github.com/duxweb/aula-modules/install v0.1.3/go.mod h1:3Mel1NlvEUMSmR8ybxxzv6XwCA21ES6gKNpwSfKJZZQ=
 github.com/duxweb/aula-modules/knowledge v0.1.2 h1:M62UorP94JvnQheBU0tXsL4YPLPe4XB7E2ntfix1Qj0=
 github.com/duxweb/aula-modules/knowledge v0.1.2/go.mod h1:zSpwWK9xyxt027NLKDhqaHOyEFhExF9kT9QH3vL5DUE=
 github.com/duxweb/aula-modules/system v0.1.2 h1:l1ZUgTj7rs83l483W2rpekhjDF2REJ6XQ+8RVsyNC+c=

@@ -7,7 +7,7 @@ require (
 	github.com/duxweb/aula-modules/ai v0.1.2
 	github.com/duxweb/aula-modules/data v0.1.2
 	github.com/duxweb/aula-modules/extensions v0.1.2
-	github.com/duxweb/aula-modules/install v0.1.2
+	github.com/duxweb/aula-modules/install v0.1.3
 	github.com/duxweb/aula-modules/knowledge v0.1.2
 	github.com/duxweb/aula-modules/system v0.1.2
 	github.com/duxweb/runa v0.1.5
