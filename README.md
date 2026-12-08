@@ -42,7 +42,7 @@ Add a Go module under `app/`, implement `aula.Module`, and register it in `main.
 
 ## AI and plugins
 
-AI credentials use the generated `config/ai.key`, or an explicit `AULA_AI_ENCRYPTION_KEY`. Persist the key and database. Plugins require trusted signatures; put public keys in `config/plugin-keys.json` or select a file with `AULA_PLUGIN_KEYS`. Process plugins require MySQL/PostgreSQL; SQLite runs all source modules. The standalone `aula` CLI generates, installs, removes and ejects source modules. See the [module guide](https://github.com/duxweb/aula/blob/main/docs/modules.md), [AI guide](https://github.com/duxweb/aula/blob/main/docs/ai.md) and [plugin guide](https://github.com/duxweb/aula/blob/main/docs/plugins.md).
+AI credentials use the generated `config/ai.key`, or an explicit `AULA_AI_ENCRYPTION_KEY`. Persist the key and database. Plugins require trusted signatures; put public keys in `config/plugin-keys.json` or select a file with `AULA_PLUGIN_KEYS`. Process plugins require MySQL/PostgreSQL; SQLite runs all source modules. The standalone `aula` CLI generates, installs, removes and ejects source modules. See the [module guide](https://github.com/duxweb/aula/blob/main/docs/modules.md), [AI guide](https://github.com/duxweb/aula/blob/main/docs/ai.md) and [plugin guide](https://github.com/duxweb/aula/blob/main/docs/plugins.md). Install the full Aula AI coding skills chain (`aula`, `aula-ui`, `oro`, `runa`) with `npx skills add duxweb/aula`.
 
 ## Storage and upload methods
 

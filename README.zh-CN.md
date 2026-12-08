@@ -42,7 +42,7 @@ AULA_FRONTEND_DIR=web/dist AULA_FRONTEND_URL=/project-ui go run .
 
 ## AI 与插件
 
-AI 凭据使用自动生成的 `config/ai.key` 加密，也可配置 `AULA_AI_ENCRYPTION_KEY`；请持久化密钥及数据库。插件默认要求签名，信任公钥放在 `config/plugin-keys.json`，或用 `AULA_PLUGIN_KEYS` 指定。进程插件需要 MySQL/PostgreSQL；SQLite 可运行全部源码模块。模块生成、安装与接管由独立 `aula` CLI 完成。参见 [模块说明](https://github.com/duxweb/aula/blob/main/docs/modules.md)、[AI 说明](https://github.com/duxweb/aula/blob/main/docs/ai.md)和[插件说明](https://github.com/duxweb/aula/blob/main/docs/plugins.md)。
+AI 凭据使用自动生成的 `config/ai.key` 加密，也可配置 `AULA_AI_ENCRYPTION_KEY`；请持久化密钥及数据库。插件默认要求签名，信任公钥放在 `config/plugin-keys.json`，或用 `AULA_PLUGIN_KEYS` 指定。进程插件需要 MySQL/PostgreSQL；SQLite 可运行全部源码模块。模块生成、安装与接管由独立 `aula` CLI 完成。参见 [模块说明](https://github.com/duxweb/aula/blob/main/docs/modules.md)、[AI 说明](https://github.com/duxweb/aula/blob/main/docs/ai.md)和[插件说明](https://github.com/duxweb/aula/blob/main/docs/plugins.md)。如需为 AI 编程助手一键安装完整的 Aula Skills 链路（`aula`、`aula-ui`、`oro`、`runa`），运行 `npx skills add duxweb/aula`。
 
 ## 存储与上传方式
 
