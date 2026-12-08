@@ -29,23 +29,26 @@
 ```bash
 git clone https://github.com/duxweb/aula-starter.git
 cd aula-starter
-go run .
+AULA_INSTALL_TOKEN="$(openssl rand -hex 32)" go run .
 ```
 
-浏览器打开 `http://localhost:8080/admin` 完成首次可视化安装向导：
-1. 选择 **SQLite**（默认 `storage/aula.sqlite`）、**MySQL 8+** 或 **PostgreSQL 15+** 并测试连接。
+> 首次安装向导需要验证 `AULA_INSTALL_TOKEN`（可先 `export` 固定一个口令方便复制）。完成初始化并生成 `storage/install.lock` 后，即可去掉该环境变量直接执行 `go run .`。
+
+浏览器打开 `http://localhost:8080/install`（访问 `/admin` 也会自动跳转至 `/install`）完成可视化安装向导：
+1. 填入 `AULA_INSTALL_TOKEN`，选择 **SQLite**（默认 `storage/aula.sqlite`）、**MySQL 8+** 或 **PostgreSQL 15+** 并测试连接。
 2. 创建超级管理员账号。
-3. 系统以最小权限写入 `config/database.toml`、自动建表迁移并重启进入管理后台。
+3. 系统以最小权限写入 `config/database.toml`、自动建表迁移、写入 `storage/install.lock` 并重启进入 `/admin` 后台。
 
 ### 默认访问地址
 
 | 路径 | 用途 |
 | --- | --- |
 | `/` | 默认欢迎页（可在业务模块中通过 `kit.Web().Get("/{$}", ...)` 接管首页） |
+| `/install` | 首次可视化安装向导（生成 `storage/install.lock` 前生效） |
 | `/admin` | Lumi JSON 管理后台（单二进制内嵌 React 前端） |
 | `/api/admin/docs` | 管理端 OpenAPI 3.1 交互文档（Scalar UI） |
 | `/api/admin/openapi.json` | 管理端 OpenAPI 3.1 原始 Schema |
-| `/api/docs` | 对外客户端 API 的 OpenAPI 3.1 文档（`kit.API()`） |
+| `/api/docs` | 对外客户端 API 的 OpenAPI 3.1 文档（按需开启：在 `main.go` 的 `openapi.Provider` 传入 `aula.APIOpenAPIConfig()`） |
 
 ---
 
@@ -58,9 +61,9 @@ aula-starter/
 ├── aula.modules.json    # 已安装的官方模块版本清单
 ├── frontend.go          # Lumi 前端基础包与静态资源配置
 ├── plugins.go           # Ed25519 签名进程插件配置
-├── app/                 # 自定义 Go 业务模块目录（aula gen module 生成）
-├── public/admin/        # 可选前端静态/JSON 页面覆写目录（挂载于 /admin/）
-├── config/              # 运行时配置（database.toml、ai.key、plugin-keys.json）
+├── app/                 # （按需生成）自定义 Go 业务模块目录，由 aula gen module / eject 创建
+├── public/admin/        # （可选，默认不存在）仅用于宿主侧热覆盖；模块自身页面与多语言默认通过 embed.FS 打包在模块内部
+├── config/              # 运行时配置（database.toml、ai.key、可选 plugin-keys.json）
 ├── storage/             # 运行时数据（aula.sqlite、上传文件、install.lock）
 └── Dockerfile           # 多阶段单二进制生产镜像
 ```
@@ -71,13 +74,17 @@ aula-starter/
 
 | 环境变量 | 默认值 | 说明 |
 | --- | --- | --- |
+| `AULA_INSTALL_TOKEN` | *(首次安装必填)* | `/install` 安装向导鉴权口令；生成 `storage/install.lock` 后可移除 |
 | `AULA_ADDR` | `:8080` | HTTP 监听地址 |
-| `AULA_ROOT` | `.` | `config/` 与 `storage/` 根目录 |
+| `AULA_ROOT` | `.` | 根目录，同时解析 `config/`、`storage/`、`public/`、`plugins/` 及相对路径的 `AULA_FRONTEND_DIR` / `AULA_PLUGIN_KEYS` |
+| `AULA_DEV` | `false` | 本地开发设为 `true`，跳过资源/多语言缓存并从磁盘热加载本地模块 `pages/`，也用于开启未签名开发插件 |
 | `AULA_RESTART_MODE` | *(进程内重启)* | Docker / Kubernetes / systemd 部署时设为 `supervisor`，由外部进程管理器拉起重启 |
 | `AULA_FRONTEND_DIR` | *(内置前端)* | 自定义编译的 Lumi 前端目录（需含 `lumi-admin.js`、`lumi-admin.css` 及资源文件） |
-| `AULA_FRONTEND_URL` | `/admin/lumi` | Lumi 前端访问前缀（支持设为 `https://` CDN 地址） |
+| `AULA_FRONTEND_URL` | `/admin/lumi` | Lumi 前端访问前缀（仅在未设置 `AULA_FRONTEND_DIR` 时支持设为 `https://` CDN 地址） |
 | `AULA_AI_ENCRYPTION_KEY` | *(自动生成 `config/ai.key`)* | 显式指定 AI 模型密钥加密主密钥 |
 | `AULA_PLUGIN_KEYS` | `config/plugin-keys.json` | 签名插件信任的 Ed25519 公钥环路径 |
+| `AULA_ALLOW_UNSIGNED_PLUGINS` | `false` | 仅限本地开发允许加载未签名 gRPC 插件（必须同时设置 `AULA_DEV=true`） |
+| `AULA_MODULE_MARKET` | *(内置目录)* | 自定义模块/插件市场目录 URL 或本地 JSON 路径 |
 
 ---
 
@@ -114,7 +121,7 @@ npx skills add duxweb/aula
 使用 CLI 校验任意 JSON 页面规格：
 
 ```bash
-npx -y @duxweb/lumi-check app/products/pages/products.json --kind spec --json
+npx -y @duxweb/lumi-check app/products/pages/statuses.json --kind spec --json
 ```
 
 ### 4. 运行测试验证
@@ -127,7 +134,9 @@ GOWORK=off go test -race -count=1 ./...
 
 ## 前端定制与页面覆写
 
-- **单页免编译覆写**：将修改后的 JSON 页面放到 `public/admin/assets/<模块名>/pages/<文件名>.json`，刷新即生效，无需重新编译 Go 二进制。
+每个 Aula 模块都通过 Go `embed.FS`（`kit.Assets(assets)`）把自己的 `pages/`、`locales/`、`settings/`、`ext/` 打包在模块内部——**正常开发和发布模块完全不需要 `public/admin/` 目录**。本地开发时只需设置 `AULA_DEV=true`，即可免重启热加载模块磁盘上的 `pages/` 与 `locales/`。
+
+- **可选宿主侧单页热覆盖**：仅当你引入了第三方/官方模块、不想改它的 Go 源码、只想临时微调其中某 1 个页面时，可在 `public/admin/assets/<模块名>/pages/<文件名>.json` 放同名文件覆盖。
 - **使用自编译 Lumi 前端**：使用相对路径（Vite `base: './'`）编译到 `web/dist/` 后启动：
   ```bash
   AULA_FRONTEND_DIR=web/dist AULA_FRONTEND_URL=/project-ui go run .
@@ -166,6 +175,7 @@ docker run -d --name aula-admin \
   --restart unless-stopped \
   -p 8080:8080 \
   -e AULA_RESTART_MODE=supervisor \
+  -e AULA_INSTALL_TOKEN="$(openssl rand -hex 32)" \
   -v $(pwd)/config:/app/config \
   -v $(pwd)/storage:/app/storage \
   -v $(pwd)/plugins:/app/plugins \
@@ -173,13 +183,13 @@ docker run -d --name aula-admin \
 ```
 
 > **生产注意事项：**
+> - 完成 `/install` 安装向导（生成 `storage/install.lock`）后，请移除 `AULA_INSTALL_TOKEN` 环境变量。
 > - 务必持久化 `config/ai.key`（或通过 `AULA_AI_ENCRYPTION_KEY` 注入）与数据库，否则重启后无法解密已保存的 AI 密钥。
 > - 源码模块同时支持 SQLite、MySQL 与 PostgreSQL；隔离进程 gRPC 插件需使用 MySQL 或 PostgreSQL。
 
 ---
 
-## 相关文档
+## 相关文档与底层生态
 
-- [快速开始](https://duxweb.github.io/aula/zh-cn/guide/quick-start/) · [首个 CRUD 模块](https://duxweb.github.io/aula/zh-cn/guide/first-module/) · [安装与部署](https://duxweb.github.io/aula/zh-cn/guide/deployment/)
-- [后台接口与 CRUD](https://duxweb.github.io/aula/zh-cn/backend/admin-api/) · [JSON 页面开发](https://duxweb.github.io/aula/zh-cn/ui/json-pages/) · [JS 扩展与前端包](https://duxweb.github.io/aula/zh-cn/ui/js-extensions/)
-- [AI 辅助开发 (Skills)](https://duxweb.github.io/aula/zh-cn/advanced/ai-dev/) · [签名插件开发](https://duxweb.github.io/aula/zh-cn/advanced/plugins/) · [CLI 与测试验证](https://duxweb.github.io/aula/zh-cn/reference/cli-testing/) · [性能基准](https://duxweb.github.io/aula/zh-cn/performance/)
+- **Aula 开发文档**：[快速开始](https://duxweb.github.io/aula/zh-cn/guide/quick-start/) · [首个 CRUD 模块](https://duxweb.github.io/aula/zh-cn/guide/first-module/) · [安装与部署](https://duxweb.github.io/aula/zh-cn/guide/deployment/) · [后台接口与 CRUD](https://duxweb.github.io/aula/zh-cn/backend/admin-api/) · [JSON 页面开发](https://duxweb.github.io/aula/zh-cn/ui/json-pages/) · [AI 辅助开发](https://duxweb.github.io/aula/zh-cn/advanced/ai-dev/) · [CLI 与测试验证](https://duxweb.github.io/aula/zh-cn/reference/cli-testing/) · [性能基准](https://duxweb.github.io/aula/zh-cn/performance/)
+- **底层扩展阅读**：[Runa Go 微内核](https://duxweb.github.io/runa/zh-cn/) · [Oro 泛型 ORM](https://duxweb.github.io/oro/zh-cn/) · [Lumi JSON 前端](https://duxweb.github.io/lumi/)（[在线演示](https://duxweb.github.io/lumi/demo/)）
