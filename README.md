@@ -1,53 +1,185 @@
 # Aula Starter
 
-Aula Starter combines Aula core with the system, install, ai, knowledge, data, and extensions official modules.
+Official starter template for **[Aula](https://github.com/duxweb/aula)** — the **AI-Driven Go Admin Framework** built on Runa, Oro generic ORM, and zero-build Lumi JSON UI.
 
-> Release status: the versioned Aula, official module, and Runa AI tool dependencies in `go.mod` are not yet available from the public Go proxy. A public clean checkout cannot run until those releases are published. For local cross-repository development, see the [Aula development guide](https://github.com/duxweb/aula/blob/main/docs/development.md).
+<p align="center">
+  <a href="https://duxweb.github.io/aula/">Docs</a> ·
+  <a href="https://duxweb.github.io/aula/zh-cn/">中文文档</a> ·
+  <a href="https://duxweb.github.io/lumi/demo/">Live Demo</a> ·
+  <a href="https://github.com/duxweb/aula">Aula Core</a> ·
+  <a href="https://github.com/duxweb/aula-modules">Official Modules</a>
+</p>
 
-## Run
+<p align="center">
+  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
+</p>
 
-Use Go 1.27 or newer:
+<p align="center">
+  <a href="https://github.com/duxweb/aula-starter/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/duxweb/aula-starter/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Go" src="https://img.shields.io/badge/go-1.27+-00ADD8.svg">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-black.svg">
+</p>
 
-```sh
+---
+
+## Quick Start
+
+Requires **Go 1.27+**. Zero Node.js or frontend build toolchain needed.
+
+```bash
+git clone https://github.com/duxweb/aula-starter.git
+cd aula-starter
 go run .
 ```
 
-Open `http://localhost:8080/admin`. The installer tests and saves the database connection. Core restarts automatically after configuration and administrator creation, and the page advances to the next step. Containers use `AULA_RESTART_MODE=supervisor` with an orchestration restart policy.
+Open `http://localhost:8080/admin` in your browser to run the visual first-time setup wizard:
+1. Choose **SQLite** (default `storage/aula.sqlite`), **MySQL 8+**, or **PostgreSQL 15+** and test the connection.
+2. Create the initial super-administrator account.
+3. Aula writes `config/database.toml` (owner-only permissions), runs migrations, and restarts automatically into the admin workspace.
 
-`AULA_ROOT` selects the directory for `config/` and `storage/` (default: the current directory). `AULA_ADDR` sets the HTTP listen address (default: `:8080`).
+### Default Endpoints
 
-The initial SQLite connection is stored at `storage/aula.sqlite`. The installer also accepts MySQL and PostgreSQL connection strings. Database credentials are written to `config/database.toml` with owner-only file permissions.
+| Endpoint | Purpose |
+| --- | --- |
+| `/` | Welcome page (override via `kit.Web().Get("/{$}", ...)` in a custom module) |
+| `/admin` | Lumi JSON Admin UI (embedded single-binary React frontend) |
+| `/api/admin/docs` | Interactive OpenAPI 3.1 docs (Scalar UI) for Admin APIs |
+| `/api/admin/openapi.json` | Machine-readable Admin OpenAPI 3.1 schema |
+| `/api/docs` | Public client API OpenAPI 3.1 docs (`kit.API()`) |
 
-## API documentation
+---
 
-The Admin API uses named Runa routes as permission identifiers. Its OpenAPI 3.1 document is available at `http://localhost:8080/api/admin/openapi.json`, with the Scalar UI at `http://localhost:8080/api/admin/docs`.
+## Project Structure
 
-## Custom frontend build
-
-The default Lumi Admin base is embedded in Aula. To use your own compiled base, keep its files in your starter project, for example `web/dist/`, and run:
-
-```sh
-AULA_FRONTEND_DIR=web/dist AULA_FRONTEND_URL=/project-ui go run .
+```text
+aula-starter/
+├── main.go              # Application entrypoint wiring Runa providers & Aula
+├── modules.gen.go       # Registered module list (managed by aula CLI)
+├── aula.modules.json    # Installed official module manifest
+├── frontend.go          # Lumi frontend base & static asset configuration
+├── plugins.go           # Signed out-of-process gRPC plugin configuration
+├── app/                 # Your custom Go business modules (created via aula gen module)
+├── public/admin/        # Optional static/JSON page overrides served under /admin/
+├── config/              # Runtime config (database.toml, ai.key, plugin-keys.json)
+├── storage/             # Runtime data (aula.sqlite, uploads, install.lock)
+└── Dockerfile           # Multi-stage single-binary production image
 ```
 
-`AULA_FRONTEND_DIR` may be absolute or relative to `AULA_ROOT`. The output must contain `lumi-admin.js`, `lumi-admin.css`, and all generated chunks and assets. Compile with relative asset URLs (`base: './'` in Vite). Aula serves the entire build at `AULA_FRONTEND_URL`, which defaults to `/admin/lumi`. Invalid build paths fail at startup.
+---
 
-For a CDN, set only `AULA_FRONTEND_URL` to an absolute HTTP(S) URL. For a single-binary project build, set `FrontendConfig.Base` to your own embedded filesystem instead. See the [frontend build guide](https://github.com/duxweb/aula/blob/main/docs/frontend.md) for examples.
+## Environment Variables
 
-Files under `public/admin/` are served under `/admin/`. Override a module page at `public/admin/assets/<module>/pages/<file>.json`. The generated `web/dist/` directory is ignored; frontend source and public overrides can be committed with your project.
+| Variable | Default | Description |
+| --- | --- | --- |
+| `AULA_ADDR` | `:8080` | HTTP listen address |
+| `AULA_ROOT` | `.` | Root directory for `config/` and `storage/` |
+| `AULA_RESTART_MODE` | *(in-process)* | Set to `supervisor` in Docker / Kubernetes / systemd so restarts delegate to the container supervisor |
+| `AULA_FRONTEND_DIR` | *(embedded)* | Local directory of a custom Lumi build (`lumi-admin.js`, `lumi-admin.css`, assets) |
+| `AULA_FRONTEND_URL` | `/admin/lumi` | Base URL serving the Lumi frontend (set to an `https://` URL for CDN hosting) |
+| `AULA_AI_ENCRYPTION_KEY` | *(auto `config/ai.key`)* | Explicit encryption key for AI provider credentials |
+| `AULA_PLUGIN_KEYS` | `config/plugin-keys.json` | Trusted Ed25519 public key ring for signed gRPC plugins |
 
-## Extend
+---
 
-Add a Go module under `app/`, implement `aula.Module`, and register it in `main.go`. A menu alias that matches a registered route name uses that route's permission. Menu directories can be nested to any depth; page paths remain frontend URLs and are independent of API paths.
+## Daily Development Workflow
 
-## AI and plugins
+### 1. Scaffold Your Own Business Module
 
-AI credentials use the generated `config/ai.key`, or an explicit `AULA_AI_ENCRYPTION_KEY`. Persist the key and database. Plugins require trusted signatures; put public keys in `config/plugin-keys.json` or select a file with `AULA_PLUGIN_KEYS`. Process plugins require MySQL/PostgreSQL; SQLite runs all source modules. The standalone `aula` CLI generates, installs, removes and ejects source modules. See the [module guide](https://github.com/duxweb/aula/blob/main/docs/modules.md), [AI guide](https://github.com/duxweb/aula/blob/main/docs/ai.md) and [plugin guide](https://github.com/duxweb/aula/blob/main/docs/plugins.md). Install the full Aula AI coding skills chain (`aula`, `aula-ui`, `lumi`, `oro`, `runa`) with `npx skills add duxweb/aula`.
+Install the `aula` CLI and generate a self-contained Go module under `app/`:
 
-## Storage and upload methods
+```bash
+go install github.com/duxweb/aula/cmd/aula@latest
+aula gen module products
+```
 
-System → Storage manages multiple local and S3 configurations. System → Upload settings selects the default storage, backend/direct upload and file limits. Storage keys are saved and displayed as entered for authorized storage administrators. Lumi uses the same signed-ticket flow for both methods. See the [storage guide](https://github.com/duxweb/aula/blob/main/docs/storage.md).
+See the [First CRUD Module Guide](https://duxweb.github.io/aula/guide/first-module/) for a complete 10-minute walkthrough (Oro model → `Typed*` CRUD API → zero-build JSON pages → RBAC & menus → `aulatest`).
 
-## Homepage
+### 2. Manage Official Modules
 
-The site root `/` has a default welcome page with administration and API-documentation links. A source CMS module can take over the homepage through `kit.Web().Get("/{$}", handler)` or register its own site catch-all. Unknown URLs retain their normal 404 responses. API errors negotiate their format from `Accept`, defaulting to JSON; explicit successful JSON endpoints keep JSON. See the [HTTP guide](https://github.com/duxweb/aula/blob/main/docs/http.md).
+```bash
+aula module list                 # List installed modules
+aula module add <name>           # Install a module from the catalog
+aula module eject <name>         # Eject a module into app/ for full customization
+aula module remove <name>        # Remove a module
+```
+
+### 3. AI-Assisted Development (Official Skills)
+
+Equip Claude Code, Cursor, Codex, or Antigravity with the full Aula stack rules (`aula`, `aula-ui`, `lumi`, `oro`, `runa`) so AI generates Go modules and Lumi JSON pages without UI drift and with minimal tokens:
+
+```bash
+npx skills add duxweb/aula
+```
+
+Validate any JSON page spec before running:
+
+```bash
+npx -y @duxweb/lumi-check app/products/pages/products.json --kind spec --json
+```
+
+### 4. Test & Verify
+
+```bash
+GOWORK=off go test -race -count=1 ./...
+```
+
+---
+
+## Frontend Customization & Page Overrides
+
+- **Override a single JSON page**: place your modified spec at `public/admin/assets/<module>/pages/<file>.json` — no recompilation required.
+- **Use a custom Lumi frontend build**: compile with relative paths (`base: './'` in Vite) into `web/dist/` and start with:
+  ```bash
+  AULA_FRONTEND_DIR=web/dist AULA_FRONTEND_URL=/project-ui go run .
+  ```
+- **CDN or embedded custom build**: set `AULA_FRONTEND_URL=https://cdn.example.com/lumi/` for CDN delivery, or assign `FrontendConfig.Base` in `frontend.go` to your own `embed.FS` for single-binary shipping.
+
+---
+
+## Pre-Installed Official Modules
+
+| Module | Responsibility |
+| --- | --- |
+| `system` | Admins, RBAC roles, menus, settings, storage/uploads, HMAC API apps & multi-domain stats |
+| `install` | First-run visual web wizard for DB setup, migrations & admin initialization |
+| `ai` | Multi-provider LLM management, embedded admin AI Agent, MCP tools & approval flows |
+| `knowledge` | Document ingestion, chunking & RAG vector search (`pgvector`, SQLite, MySQL) |
+| `data` | Dynamic content models and custom schemas without recompiling |
+| `extensions` | Ed25519-signed out-of-process gRPC plugin manager with safe rollback |
+
+---
+
+## Production & Docker Deployment
+
+### Single Binary
+
+```bash
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o aula .
+./aula
+```
+
+### Docker
+
+```bash
+docker build -t my-aula-admin .
+docker run -d --name aula-admin \
+  --restart unless-stopped \
+  -p 8080:8080 \
+  -e AULA_RESTART_MODE=supervisor \
+  -v $(pwd)/config:/app/config \
+  -v $(pwd)/storage:/app/storage \
+  -v $(pwd)/plugins:/app/plugins \
+  my-aula-admin
+```
+
+> **Production notes:**
+> - Persist both `config/ai.key` (or `AULA_AI_ENCRYPTION_KEY`) and your database so encrypted AI credentials remain decryptable across restarts.
+> - All source modules run on SQLite, MySQL, or PostgreSQL; out-of-process gRPC plugins require MySQL or PostgreSQL.
+
+---
+
+## Documentation
+
+- [Quick Start](https://duxweb.github.io/aula/guide/quick-start/) · [First CRUD Module](https://duxweb.github.io/aula/guide/first-module/) · [Install & Deploy](https://duxweb.github.io/aula/guide/deployment/)
+- [Backend Modules & CRUD](https://duxweb.github.io/aula/backend/admin-api/) · [JSON Pages](https://duxweb.github.io/aula/ui/json-pages/) · [JS Extensions](https://duxweb.github.io/aula/ui/js-extensions/)
+- [AI-Assisted Dev (Skills)](https://duxweb.github.io/aula/advanced/ai-dev/) · [Signed Plugins](https://duxweb.github.io/aula/advanced/plugins/) · [CLI & Testing](https://duxweb.github.io/aula/reference/cli-testing/) · [Benchmarks](https://duxweb.github.io/aula/performance/)
