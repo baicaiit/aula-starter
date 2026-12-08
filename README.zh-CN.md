@@ -6,7 +6,7 @@ Aula Starter 集成 Aula core 及 system、install、ai、knowledge、data、ext
 
 ## 运行
 
-需要 Go 1.27.3 或更新版本：
+需要 Go 1.27 或更新版本：
 
 ```sh
 go run .

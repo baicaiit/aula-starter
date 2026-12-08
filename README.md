@@ -6,7 +6,7 @@ Aula Starter combines Aula core with the system, install, ai, knowledge, data, a
 
 ## Run
 
-Use Go 1.27.3 or newer:
+Use Go 1.27 or newer:
 
 ```sh
 go run .
