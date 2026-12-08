@@ -158,6 +158,35 @@ Every Aula module embeds its own `pages/`, `locales/`, `settings/`, and `ext/` d
 
 ---
 
+## OpenAPI Docs Protection (`config/openapi.toml`)
+
+By default, `/api/admin/docs` and `/api/admin/openapi.json` are readable without authentication (calling any `/api/admin/*` endpoint still enforces admin RBAC). Create `config/openapi.toml` to enable single-account or multi-account HTTP Basic Auth (or disable docs completely in production):
+
+```toml
+[basic_auth]
+realm = "Aula API Docs"
+
+[[basic_auth.users]]
+username = "dev"
+password = "dev-password"
+
+[[basic_auth.users]]
+username = "qa"
+password = "qa-password"
+
+# Optional per-domain override for /api/admin/docs
+[admin.basic_auth.accounts]
+ops = "ops-password"
+
+# Or disable a docs domain completely
+[api]
+enabled = false
+```
+
+You can also place `[openapi.basic_auth]` directly in `config/app.toml`.
+
+---
+
 ## Production & Docker Deployment
 
 ### Single Binary

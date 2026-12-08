@@ -158,6 +158,35 @@ GOWORK=off go test -race -count=1 ./...
 
 ---
 
+## OpenAPI 文档鉴权（`config/openapi.toml`）
+
+默认情况下 `/api/admin/docs` 与 `/api/admin/openapi.json` 可直接访问（调试调用 `/api/admin/*` 接口仍会校验管理员 RBAC）。新增 `config/openapi.toml` 即可零代码开启单组或多组 HTTP Basic Auth，或在生产环境关闭文档：
+
+```toml
+[basic_auth]
+realm = "Aula API Docs"
+
+[[basic_auth.users]]
+username = "dev"
+password = "dev-password"
+
+[[basic_auth.users]]
+username = "qa"
+password = "qa-password"
+
+# 也支持按域覆盖 /api/admin/docs（紧凑 accounts 映射写法）
+[admin.basic_auth.accounts]
+ops = "ops-password"
+
+# 或直接关闭某个文档域
+[api]
+enabled = false
+```
+
+也可以直接把 `[openapi.basic_auth]` 写进 `config/app.toml`。
+
+---
+
 ## 生产构建与 Docker 部署
 
 ### 单二进制编译
