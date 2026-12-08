@@ -1,8 +1,8 @@
 [
-  {"name":"ai","path":"github.com/duxweb/aula-modules/ai","version":"v0.1.0"},
-  {"name":"data","path":"github.com/duxweb/aula-modules/data","version":"v0.1.0"},
-  {"name":"extensions","path":"github.com/duxweb/aula-modules/extensions","version":"v0.1.0"},
-  {"name":"install","path":"github.com/duxweb/aula-modules/install","version":"v0.1.0"},
-  {"name":"knowledge","path":"github.com/duxweb/aula-modules/knowledge","version":"v0.1.0"},
-  {"name":"system","path":"github.com/duxweb/aula-modules/system","version":"v0.1.0"}
+  {"name":"ai","path":"github.com/duxweb/aula-modules/ai","version":"v0.1.1"},
+  {"name":"data","path":"github.com/duxweb/aula-modules/data","version":"v0.1.1"},
+  {"name":"extensions","path":"github.com/duxweb/aula-modules/extensions","version":"v0.1.1"},
+  {"name":"install","path":"github.com/duxweb/aula-modules/install","version":"v0.1.1"},
+  {"name":"knowledge","path":"github.com/duxweb/aula-modules/knowledge","version":"v0.1.1"},
+  {"name":"system","path":"github.com/duxweb/aula-modules/system","version":"v0.1.1"}
 ]
