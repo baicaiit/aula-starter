@@ -29,15 +29,13 @@ Requires **Go 1.27+**. Zero Node.js or frontend build toolchain needed.
 ```bash
 git clone https://github.com/duxweb/aula-starter.git
 cd aula-starter
-AULA_INSTALL_TOKEN="$(openssl rand -hex 32)" go run .
+go run .
 ```
 
-> Copy the generated `AULA_INSTALL_TOKEN` (or export your own token first). The first-run setup wizard requires it to authenticate database & admin creation; once `storage/install.lock` is written, you can remove `AULA_INSTALL_TOKEN` and start with plain `go run .`.
-
 Open `http://localhost:8080/install` (or `/admin`, which redirects to `/install`) to run the visual setup wizard:
-1. Enter your `AULA_INSTALL_TOKEN`, choose **SQLite** (default `storage/aula.sqlite`), **MySQL 8+**, or **PostgreSQL 15+**, and test the connection.
+1. Choose **SQLite** (default `storage/aula.sqlite`), **MySQL 8+**, or **PostgreSQL 15+**, and test the connection.
 2. Create the initial super-administrator account.
-3. Aula writes `config/database.toml` (owner-only permissions), runs migrations, writes `storage/install.lock`, and restarts automatically into `/admin`.
+3. Aula writes `config/database.toml` (owner-only permissions), runs migrations, writes `storage/install.lock`, and restarts automatically into `/admin`. Once `storage/install.lock` exists, `/install` is permanently disabled.
 
 ### Default Endpoints
 
@@ -74,7 +72,6 @@ aula-starter/
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `AULA_INSTALL_TOKEN` | *(required on first run)* | Setup token required by `/install` until `storage/install.lock` is written |
 | `AULA_ADDR` | `:8080` | HTTP listen address |
 | `AULA_ROOT` | `.` | Root directory resolving `config/`, `storage/`, `public/`, `plugins/`, and relative `AULA_FRONTEND_DIR` / `AULA_PLUGIN_KEYS` |
 | `AULA_DEV` | `false` | Set `true` in local dev to bypass asset/locale caches, reload local module `pages/` from disk, or allow unsigned dev plugins |
@@ -158,6 +155,35 @@ Every Aula module embeds its own `pages/`, `locales/`, `settings/`, and `ext/` d
 
 ---
 
+## OpenAPI Docs Protection (`config/openapi.toml`)
+
+By default, `/api/admin/docs` and `/api/admin/openapi.json` are readable without authentication (calling any `/api/admin/*` endpoint still enforces admin RBAC). Create `config/openapi.toml` to enable single-account or multi-account HTTP Basic Auth (or disable docs completely in production):
+
+```toml
+[basic_auth]
+realm = "Aula API Docs"
+
+[[basic_auth.users]]
+username = "dev"
+password = "dev-password"
+
+[[basic_auth.users]]
+username = "qa"
+password = "qa-password"
+
+# Optional per-domain override for /api/admin/docs
+[admin.basic_auth.accounts]
+ops = "ops-password"
+
+# Or disable a docs domain completely
+[api]
+enabled = false
+```
+
+You can also place `[openapi.basic_auth]` directly in `config/app.toml`.
+
+---
+
 ## Production & Docker Deployment
 
 ### Single Binary
@@ -175,7 +201,6 @@ docker run -d --name aula-admin \
   --restart unless-stopped \
   -p 8080:8080 \
   -e AULA_RESTART_MODE=supervisor \
-  -e AULA_INSTALL_TOKEN="$(openssl rand -hex 32)" \
   -v $(pwd)/config:/app/config \
   -v $(pwd)/storage:/app/storage \
   -v $(pwd)/plugins:/app/plugins \
@@ -183,7 +208,6 @@ docker run -d --name aula-admin \
 ```
 
 > **Production notes:**
-> - Remove `AULA_INSTALL_TOKEN` after completing the `/install` wizard (`storage/install.lock` created).
 > - Persist both `config/ai.key` (or `AULA_AI_ENCRYPTION_KEY`) and your database so encrypted AI credentials remain decryptable across restarts.
 > - All source modules run on SQLite, MySQL, or PostgreSQL; out-of-process gRPC plugins require MySQL or PostgreSQL.
 

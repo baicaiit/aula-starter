@@ -29,15 +29,13 @@
 ```bash
 git clone https://github.com/duxweb/aula-starter.git
 cd aula-starter
-AULA_INSTALL_TOKEN="$(openssl rand -hex 32)" go run .
+go run .
 ```
 
-> 首次安装向导需要验证 `AULA_INSTALL_TOKEN`（可先 `export` 固定一个口令方便复制）。完成初始化并生成 `storage/install.lock` 后，即可去掉该环境变量直接执行 `go run .`。
-
 浏览器打开 `http://localhost:8080/install`（访问 `/admin` 也会自动跳转至 `/install`）完成可视化安装向导：
-1. 填入 `AULA_INSTALL_TOKEN`，选择 **SQLite**（默认 `storage/aula.sqlite`）、**MySQL 8+** 或 **PostgreSQL 15+** 并测试连接。
+1. 选择 **SQLite**（默认 `storage/aula.sqlite`）、**MySQL 8+** 或 **PostgreSQL 15+** 并测试连接。
 2. 创建超级管理员账号。
-3. 系统以最小权限写入 `config/database.toml`、自动建表迁移、写入 `storage/install.lock` 并重启进入 `/admin` 后台。
+3. 系统以最小权限写入 `config/database.toml`、自动建表迁移、写入 `storage/install.lock` 并重启进入 `/admin` 后台；生成 `storage/install.lock` 后 `/install` 将永久关闭。
 
 ### 默认访问地址
 
@@ -74,7 +72,6 @@ aula-starter/
 
 | 环境变量 | 默认值 | 说明 |
 | --- | --- | --- |
-| `AULA_INSTALL_TOKEN` | *(首次安装必填)* | `/install` 安装向导鉴权口令；生成 `storage/install.lock` 后可移除 |
 | `AULA_ADDR` | `:8080` | HTTP 监听地址 |
 | `AULA_ROOT` | `.` | 根目录，同时解析 `config/`、`storage/`、`public/`、`plugins/` 及相对路径的 `AULA_FRONTEND_DIR` / `AULA_PLUGIN_KEYS` |
 | `AULA_DEV` | `false` | 本地开发设为 `true`，跳过资源/多语言缓存并从磁盘热加载本地模块 `pages/`，也用于开启未签名开发插件 |
@@ -158,6 +155,35 @@ GOWORK=off go test -race -count=1 ./...
 
 ---
 
+## OpenAPI 文档鉴权（`config/openapi.toml`）
+
+默认情况下 `/api/admin/docs` 与 `/api/admin/openapi.json` 可直接访问（调试调用 `/api/admin/*` 接口仍会校验管理员 RBAC）。新增 `config/openapi.toml` 即可零代码开启单组或多组 HTTP Basic Auth，或在生产环境关闭文档：
+
+```toml
+[basic_auth]
+realm = "Aula API Docs"
+
+[[basic_auth.users]]
+username = "dev"
+password = "dev-password"
+
+[[basic_auth.users]]
+username = "qa"
+password = "qa-password"
+
+# 也支持按域覆盖 /api/admin/docs（紧凑 accounts 映射写法）
+[admin.basic_auth.accounts]
+ops = "ops-password"
+
+# 或直接关闭某个文档域
+[api]
+enabled = false
+```
+
+也可以直接把 `[openapi.basic_auth]` 写进 `config/app.toml`。
+
+---
+
 ## 生产构建与 Docker 部署
 
 ### 单二进制编译
@@ -175,7 +201,6 @@ docker run -d --name aula-admin \
   --restart unless-stopped \
   -p 8080:8080 \
   -e AULA_RESTART_MODE=supervisor \
-  -e AULA_INSTALL_TOKEN="$(openssl rand -hex 32)" \
   -v $(pwd)/config:/app/config \
   -v $(pwd)/storage:/app/storage \
   -v $(pwd)/plugins:/app/plugins \
@@ -183,7 +208,6 @@ docker run -d --name aula-admin \
 ```
 
 > **生产注意事项：**
-> - 完成 `/install` 安装向导（生成 `storage/install.lock`）后，请移除 `AULA_INSTALL_TOKEN` 环境变量。
 > - 务必持久化 `config/ai.key`（或通过 `AULA_AI_ENCRYPTION_KEY` 注入）与数据库，否则重启后无法解密已保存的 AI 密钥。
 > - 源码模块同时支持 SQLite、MySQL 与 PostgreSQL；隔离进程 gRPC 插件需使用 MySQL 或 PostgreSQL。
 

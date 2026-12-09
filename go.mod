@@ -3,11 +3,11 @@ module github.com/duxweb/aula-starter
 go 1.27.3
 
 require (
-	github.com/duxweb/aula v0.1.1
+	github.com/duxweb/aula v0.1.2
 	github.com/duxweb/aula-modules/ai v0.1.2
 	github.com/duxweb/aula-modules/data v0.1.2
 	github.com/duxweb/aula-modules/extensions v0.1.2
-	github.com/duxweb/aula-modules/install v0.1.2
+	github.com/duxweb/aula-modules/install v0.1.3
 	github.com/duxweb/aula-modules/knowledge v0.1.2
 	github.com/duxweb/aula-modules/system v0.1.2
 	github.com/duxweb/runa v0.1.5
@@ -17,7 +17,7 @@ require (
 	github.com/duxweb/runa/event v0.1.5
 	github.com/duxweb/runa/lock v0.1.5
 	github.com/duxweb/runa/log v0.1.5
-	github.com/duxweb/runa/openapi v0.1.5
+	github.com/duxweb/runa/openapi v0.1.7
 	github.com/duxweb/runa/queue v0.1.5
 	github.com/duxweb/runa/route v0.1.6
 	github.com/duxweb/runa/storage v0.1.5
