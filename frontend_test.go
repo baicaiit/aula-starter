@@ -14,6 +14,30 @@ import (
 	"github.com/duxweb/aula"
 )
 
+func TestFrontendTitleDefaultsToConfiguredSiteTitle(t *testing.T) {
+	t.Setenv("AULA_FRONTEND_DIR", "")
+	t.Setenv("AULA_FRONTEND_URL", "")
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "config"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "config", "app.toml"), []byte("name = \"Starter App\"\nsite_title = \"Starter Site\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if title := frontendConfig(root).Title; title != "Starter Site" {
+		t.Fatalf("configured site_title = %q, want %q", title, "Starter Site")
+	}
+	if err := os.WriteFile(filepath.Join(root, "config", "app.toml"), []byte("name = \"Starter App\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if title := frontendConfig(root).Title; title != "Starter App" {
+		t.Fatalf("name fallback title = %q, want %q", title, "Starter App")
+	}
+	if title := frontendConfig(t.TempDir()).Title; title != "Aula" {
+		t.Fatalf("missing config title = %q, want %q", title, "Aula")
+	}
+}
+
 func TestFrontendUsesProjectBuildAndPublicDirectory(t *testing.T) {
 	root := t.TempDir()
 	buildDir := filepath.Join(root, "web", "dist")

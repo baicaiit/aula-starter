@@ -1,2 +1,4 @@
 name = "aula-starter"
+site_title = "Aula"
 environment = "production"
+secret = ""

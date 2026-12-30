@@ -36,6 +36,7 @@ func main() {
 		log.Fatal(err)
 	}
 
+	modules := append(projectModules(), faviconModule{root: root}, frontendTitleModule{})
 	app := runa.New(
 		runa.BasePath(root),
 		runa.ConfigPath("config"),
@@ -58,7 +59,7 @@ func main() {
 			aula.WithSetup(aula.SetupConfig{Root: root}),
 			aula.WithPlugins(plugins),
 			aula.WithFrontend(frontendConfig(root)),
-			aula.WithModules(projectModules()...),
+			aula.WithModules(modules...),
 		),
 	)
 	monitor.Install(app, os.Getenv("AULA_MONITOR_TOKEN"))

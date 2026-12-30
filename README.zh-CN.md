@@ -134,13 +134,16 @@ aula-starter/
 ├── main.go              # 应用入口，装配 Runa 基础组件（含 crypt.Provider）与 Aula
 ├── modules.gen.go       # 模块注册清单（由 aula CLI 自动维护）
 ├── aula.modules.json    # 已安装的官方模块版本清单
-├── frontend.go          # Lumi 前端基础包与静态资源配置
+├── frontend.go          # Lumi 前端基础包、默认标题与静态资源配置
+├── frontend_title.go    # 按已保存的站点名称改写管理端 HTML 外壳标题
+├── favicon.go           # 在站点根路径提供 public/favicon.ico 与 favicon.svg
 ├── Makefile             # 本地开发、测试、格式化、跨平台编译与数据库容器快捷命令
 ├── Dockerfile           # 多阶段单二进制生产镜像
 ├── docker-compose.yml   # 容器编排配置（支持 mysql / postgres 可选 profile）
 ├── .env.example         # Docker Compose 环境变量示例模板
 ├── app/                 # （按需生成）自定义 Go 业务模块目录，由 aula gen module / eject 创建
 ├── config/              # 运行时配置（app.toml、database.toml、可选 openapi.toml）
+├── public/              # 宿主侧静态资源（favicon.*、admin/ext/index.js）
 └── storage/             # 运行时数据（aula.sqlite、上传文件、install.lock）
 ```
 
@@ -274,7 +277,8 @@ enabled = false
 
 每个 Aula 模块都通过 Go `embed.FS`（`kit.Assets(assets)`）把自身的 `pages/`、`locales/`、`settings/`、`ext/` 打包在模块内部——**正常开发和发布模块完全不需要 `public/admin/` 目录**。本地开发设置 `AULA_DEV=true` 即可免重启热加载磁盘上的页面与多语言。
 
-- **宿主侧扩展自定义 Lumi 组件（免重编译基座、免改 Go 代码）**：直接将 `public/admin/ext/index.js`（原生 ESM JS，或复用 `runtime` / `window.LumiAdmin.runtime` 预编译的组件 ESM 产物）与可选 `public/admin/ext/index.css` 放入项目根目录，无需修改 `modules.gen.go` 或重编译 Lumi 基座即可注册自定义 `components`、`actions`、`handlers`、`drawers`。Aula 会自动注入 `/admin/config.json` 的 `modules` 与管理端 HTML 样式表（也可在 `frontend.go` 中通过 `FrontendConfig.Modules` / `FrontendConfig.Styles` 追加额外 URL）。
+- **宿主侧扩展自定义 Lumi 组件（免重编译基座、免改 Go 代码）**：直接将 `public/admin/ext/index.js`（原生 ESM JS，或复用 `runtime` / `window.LumiAdmin.runtime` 预编译的组件 ESM 产物）与可选 `public/admin/ext/index.css` 放入项目根目录，无需修改 `modules.gen.go` 或重编译 Lumi 基座即可注册自定义 `components`、`actions`、`handlers`、`drawers`。Aula 会自动注入 `/admin/config.json` 的 `modules` 与管理端 HTML 样式表（也可在 `frontend.go` 中通过 `FrontendConfig.Modules` / `FrontendConfig.Styles` 追加额外 URL）。模板自带宿主扩展 `public/admin/ext/index.js`，提供站点 favicon 链接、“标签跟随菜单”开关（默认关闭），并在开启“显示功能名称”时隐藏重复的模块悬浮提示（Node 单元测试：`node --test public/admin/ext/*.test.mjs`）；可按需替换或删除。
+- **默认品牌与 favicon**：`frontend.go` 默认读取 `config/app.toml` 的 `site_title` 作为管理端标题（缺失时回退 `name`，再回退 `Aula`）；在设置中保存站点名称后，`frontend_title.go` 用其改写 HTML 外壳标题。`favicon.go` 在 `/favicon.ico` 与 `/favicon.svg` 提供 `public/favicon.ico`、`public/favicon.svg`。
 - **可选宿主侧单页覆写**：不想修改第三方/官方模块源码、只想微调某 1 个页面时，可在 `public/admin/assets/<模块名>/pages/<文件名>.json` 放同名文件覆盖。
 - **自编译 Lumi 前端**：使用 Vite `base: './'` 编译到 `web/dist/` 后运行 `AULA_FRONTEND_DIR=web/dist AULA_FRONTEND_URL=/project-ui go run .`。
 - **CDN 或内嵌单二进制**：设置 `AULA_FRONTEND_URL=https://cdn.example.com/lumi/`，或在 `frontend.go` 中为 `FrontendConfig.Base` 传入自定义 `embed.FS`。
