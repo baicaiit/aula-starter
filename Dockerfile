@@ -14,6 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
     && chown -R aula:aula /app
 WORKDIR /app
 COPY --from=build /aula /usr/local/bin/aula
+COPY --from=build /src/public/ /app/public/
 USER aula
 ENV AULA_ROOT=/app AULA_ADDR=:8080 AULA_RESTART_MODE=supervisor
 EXPOSE 8080

@@ -134,13 +134,16 @@ aula-starter/
 ├── main.go              # Entrypoint wiring Runa providers (incl. crypt.Provider) & Aula
 ├── modules.gen.go       # Registered module list (managed by aula CLI)
 ├── aula.modules.json    # Installed official module manifest
-├── frontend.go          # Lumi frontend base & static asset configuration
+├── frontend.go          # Lumi frontend base, default title & static asset configuration
+├── frontend_title.go    # Rewrites the admin HTML shell title from saved site settings
+├── favicon.go           # Serves public/favicon.ico & favicon.svg at the site root
 ├── Makefile             # Dev, test, vet, fmt, cross-compile release & DB container targets
 ├── Dockerfile           # Multi-stage single-binary production image
 ├── docker-compose.yml   # Compose stack with optional mysql / postgres profiles
 ├── .env.example         # Environment variable template for Docker Compose
 ├── app/                 # (On demand) Your custom Go modules via `aula gen module` / `eject`
 ├── config/              # Runtime config (app.toml, database.toml, optional openapi.toml)
+├── public/              # Host-level static assets (favicon.*, admin/ext/index.js)
 └── storage/             # Runtime data (aula.sqlite, uploads, install.lock)
 ```
 
@@ -274,7 +277,8 @@ You can also place `[openapi.basic_auth]` directly inside `config/app.toml`.
 
 Every Aula module embeds its own `pages/`, `locales/`, `settings/`, and `ext/` via Go `embed.FS` (`kit.Assets(assets)`) — **`public/admin/` is never required** for normal development or module publishing. Set `AULA_DEV=true` locally to hot-reload module `pages/` and `locales/` from disk.
 
-- **Host-level custom Lumi components (zero base rebuild, no Go edits)**: drop `public/admin/ext/index.js` (plain ESM JS or a pre-compiled ESM component bundle consuming `runtime` / `window.LumiAdmin.runtime`) + optional `public/admin/ext/index.css` to register custom `components`, `actions`, `handlers`, or `drawers` without editing `modules.gen.go` or rebuilding Lumi. Aula auto-discovers both files into `/admin/config.json` `modules` and the Admin HTML shell (or add extra URLs via `FrontendConfig.Modules` / `FrontendConfig.Styles` in `frontend.go`).
+- **Host-level custom Lumi components (zero base rebuild, no Go edits)**: drop `public/admin/ext/index.js` (plain ESM JS or a pre-compiled ESM component bundle consuming `runtime` / `window.LumiAdmin.runtime`) + optional `public/admin/ext/index.css` to register custom `components`, `actions`, `handlers`, or `drawers` without editing `modules.gen.go` or rebuilding Lumi. Aula auto-discovers both files into `/admin/config.json` `modules` and the Admin HTML shell (or add extra URLs via `FrontendConfig.Modules` / `FrontendConfig.Styles` in `frontend.go`). The starter ships a host-level `public/admin/ext/index.js` that links the site favicon, adds the "Tabs follow menu" switch (off by default), and hides redundant module tooltips while module names are shown (Node unit tests: `node --test tests/*.test.mjs`). Replace or remove it for your own admin customization.
+- **Default branding & favicon**: `frontend.go` uses `site_title` from `config/app.toml` for the default admin title (falling back to `name`, then `Aula`); once a site name is saved in settings, `frontend_title.go` uses it for the HTML shell. `favicon.go` serves `public/favicon.ico` and `public/favicon.svg` at `/favicon.ico` and `/favicon.svg`.
 - **Optional host-side override**: tweak a single page from an installed module without editing its Go source by placing a file at `public/admin/assets/<module>/pages/<file>.json`.
 - **Custom Lumi build**: build with Vite `base: './'` into `web/dist/` and run `AULA_FRONTEND_DIR=web/dist AULA_FRONTEND_URL=/project-ui go run .`.
 - **CDN or custom embedded build**: set `AULA_FRONTEND_URL=https://cdn.example.com/lumi/`, or assign `FrontendConfig.Base` in `frontend.go` to your own `embed.FS`.

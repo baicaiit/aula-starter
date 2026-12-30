@@ -7,5 +7,6 @@ import (
 )
 
 func TestProjectSchema(t *testing.T) {
+	t.Chdir(t.TempDir())
 	aulatest.CheckSchema(t, projectModules)
 }
