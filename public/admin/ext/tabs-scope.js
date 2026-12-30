@@ -155,6 +155,11 @@ export function tabScopeExtension({ React, admin, ui }, context, labels) {
 
   function TabScope() {
     const shell = admin.useShellChrome();
+    // Newer shells handle the preference, tab commands and tooltips natively.
+    return "canFollowMenu" in shell.tabs ? null : h(LegacyTabScope, { shell });
+  }
+
+  function LegacyTabScope({ shell }) {
     const id = React.useId();
     const row = React.useRef(null);
     const [enabled, setEnabled] = React.useState(() => {
