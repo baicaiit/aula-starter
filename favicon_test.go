@@ -1,63 +1,82 @@
 package main
 
 import (
-	"context"
+	"bytes"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/duxweb/aula"
 )
 
-func TestFaviconModuleServesRootIcons(t *testing.T) {
-	root := t.TempDir()
-	files := map[string]string{
-		"public/favicon.ico": "ico-bytes",
-		"public/favicon.svg": "<svg/>",
-	}
-	for name, content := range files {
-		filename := filepath.Join(root, filepath.FromSlash(name))
-		if err := os.MkdirAll(filepath.Dir(filename), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(filename, []byte(content), 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-	app := newTestApp(t).Module(faviconModule{root: root})
-	if err := app.Freeze(context.Background()); err != nil {
-		t.Fatal(err)
-	}
-	handler := app.Kit().RouteRegistry().Handler()
-	for name, want := range map[string]struct {
-		body        string
-		contentType string
+func TestFaviconsBeforeSetup(t *testing.T) {
+	for _, test := range []struct {
+		name  string
+		files map[string]string
+		ico   []byte
+		svg   []byte
 	}{
-		"/favicon.ico": {body: files["public/favicon.ico"], contentType: "image/x-icon"},
-		"/favicon.svg": {body: files["public/favicon.svg"], contentType: "image/svg+xml"},
+		{
+			name: "standalone binary",
+			ico:  defaultFaviconICO,
+			svg:  defaultFaviconSVG,
+		},
+		{
+			name: "public overrides take precedence",
+			files: map[string]string{
+				"public/favicon.ico": "ico-bytes",
+				"public/favicon.svg": "<svg/>",
+			},
+			ico: []byte("ico-bytes"),
+			svg: []byte("<svg/>"),
+		},
+		{
+			name: "ignore nested icons and fall back per format",
+			files: map[string]string{
+				"public/admin/favicon.ico": "ignored",
+				"public/favicon.svg":       "<svg/>",
+			},
+			ico: defaultFaviconICO,
+			svg: []byte("<svg/>"),
+		},
 	} {
-		response := httptest.NewRecorder()
-		handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, name, nil))
-		if response.Code != http.StatusOK || response.Body.String() != want.body {
-			t.Fatalf("GET %s: status=%d body=%q", name, response.Code, response.Body.String())
-		}
-		if got := response.Header().Get("Content-Type"); got != want.contentType {
-			t.Fatalf("GET %s: Content-Type=%q, want %q", name, got, want.contentType)
-		}
-		if got := response.Header().Get("Cache-Control"); got != "public, max-age=3600" {
-			t.Fatalf("GET %s: Cache-Control=%q", name, got)
-		}
+		t.Run(test.name, func(t *testing.T) {
+			root := t.TempDir()
+			t.Chdir(root)
+			for name, content := range test.files {
+				filename := filepath.Join(root, filepath.FromSlash(name))
+				if err := os.MkdirAll(filepath.Dir(filename), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(filename, []byte(content), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			app := newTestApp(t).Setup(aula.SetupConfig{Root: root})
+			registerFavicons(app.Kit().RouteRegistry(), root)
+			if err := app.Freeze(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+			handler := app.Kit().RouteRegistry().Handler()
+			checkFavicon(t, handler, "/favicon.ico", "image/x-icon", test.ico)
+			checkFavicon(t, handler, "/favicon.svg", "image/svg+xml", test.svg)
+		})
 	}
 }
 
-func TestFaviconModuleSkipsMissingFiles(t *testing.T) {
-	app := newTestApp(t).Module(faviconModule{root: t.TempDir()})
-	if err := app.Freeze(context.Background()); err != nil {
-		t.Fatal(err)
-	}
+func checkFavicon(t *testing.T, handler http.Handler, path, contentType string, want []byte) {
+	t.Helper()
 	response := httptest.NewRecorder()
-	app.Kit().RouteRegistry().Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/favicon.ico", nil))
-	if response.Code != http.StatusNotFound {
-		t.Fatalf("GET /favicon.ico without file: status=%d", response.Code)
+	handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, path, nil))
+	if response.Code != http.StatusOK || len(want) == 0 || !bytes.Equal(response.Body.Bytes(), want) {
+		t.Fatalf("GET %s: status=%d bytes=%d, want %d bytes", path, response.Code, response.Body.Len(), len(want))
+	}
+	if got := response.Header().Get("Content-Type"); got != contentType {
+		t.Fatalf("GET %s: Content-Type=%q, want %q", path, got, contentType)
+	}
+	if got := response.Header().Get("Cache-Control"); got != "public, max-age=3600" {
+		t.Fatalf("GET %s: Cache-Control=%q", path, got)
 	}
 }

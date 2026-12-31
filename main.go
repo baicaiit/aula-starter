@@ -36,7 +36,9 @@ func main() {
 		log.Fatal(err)
 	}
 
-	modules := append(projectModules(), faviconModule{root: root}, frontendTitleModule{})
+	routes := route.New()
+	registerFavicons(routes, root)
+	modules := append(projectModules(), frontendTitleModule{})
 	app := runa.New(
 		runa.BasePath(root),
 		runa.ConfigPath("config"),
@@ -53,7 +55,7 @@ func main() {
 		storage.Provider(),
 		task.Provider(),
 		queue.Provider(),
-		route.Provider(route.Addr(addr)),
+		route.Provider(route.Addr(addr), route.UseRegistry(routes)),
 		openapi.Provider(aula.OpenAPIConfig()),
 		aula.Provider(
 			aula.WithSetup(aula.SetupConfig{Root: root}),
