@@ -3,6 +3,7 @@ module github.com/duxweb/aula-starter
 go 1.27.3
 
 require (
+	github.com/BurntSushi/toml v1.6.0
 	github.com/duxweb/aula v0.1.18
 	github.com/duxweb/aula-modules/ai v0.1.13
 	github.com/duxweb/aula-modules/data v0.1.13
@@ -31,7 +32,6 @@ require (
 	cloud.google.com/go/auth/oauth2adapt v0.2.4 // indirect
 	cloud.google.com/go/compute/metadata v0.9.0 // indirect
 	filippo.io/edwards25519 v1.2.0 // indirect
-	github.com/BurntSushi/toml v1.6.0 // indirect
 	github.com/JohannesKaufmann/dom v0.3.1 // indirect
 	github.com/JohannesKaufmann/html-to-markdown/v2 v2.5.2 // indirect
 	github.com/RadhiFadlillah/whatlanggo v0.0.0-20240916001553-aac1f0f737fc // indirect

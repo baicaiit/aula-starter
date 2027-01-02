@@ -12,7 +12,43 @@ import (
 	"testing"
 
 	"github.com/duxweb/aula"
+	"github.com/duxweb/runa"
 )
+
+func newTestApp(t *testing.T) *aula.App {
+	t.Helper()
+	app := aula.New(runa.DataPath(t.TempDir()))
+	t.Cleanup(func() {
+		if err := app.Runa().Shutdown(context.Background()); err != nil {
+			t.Errorf("shut down test app: %v", err)
+		}
+	})
+	return app
+}
+
+func TestFrontendTitleDefaultsToConfiguredSiteTitle(t *testing.T) {
+	t.Setenv("AULA_FRONTEND_DIR", "")
+	t.Setenv("AULA_FRONTEND_URL", "")
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "config"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "config", "app.toml"), []byte("name = \"Starter App\"\nsite_title = \"Starter Site\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if title := frontendConfig(root).Title; title != "Starter Site" {
+		t.Fatalf("configured site_title = %q, want %q", title, "Starter Site")
+	}
+	if err := os.WriteFile(filepath.Join(root, "config", "app.toml"), []byte("name = \"Starter App\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if title := frontendConfig(root).Title; title != "Starter App" {
+		t.Fatalf("name fallback title = %q, want %q", title, "Starter App")
+	}
+	if title := frontendConfig(t.TempDir()).Title; title != "Aula" {
+		t.Fatalf("missing config title = %q, want %q", title, "Aula")
+	}
+}
 
 func TestFrontendUsesProjectBuildAndPublicDirectory(t *testing.T) {
 	root := t.TempDir()
@@ -37,7 +73,7 @@ func TestFrontendUsesProjectBuildAndPublicDirectory(t *testing.T) {
 		t.Run(dir, func(t *testing.T) {
 			t.Setenv("AULA_FRONTEND_DIR", dir)
 			t.Setenv("AULA_FRONTEND_URL", "/project-ui/")
-			app := aula.New().Frontend(frontendConfig(root))
+			app := newTestApp(t).Frontend(frontendConfig(root))
 			if err := app.Freeze(context.Background()); err != nil {
 				t.Fatal(err)
 			}
@@ -60,7 +96,7 @@ func TestFrontendUsesProjectBuildAndPublicDirectory(t *testing.T) {
 func TestDefaultSignInBrandMatchesSiteSettings(t *testing.T) {
 	t.Setenv("AULA_FRONTEND_DIR", "")
 	t.Setenv("AULA_FRONTEND_URL", "")
-	app := aula.New().Frontend(frontendConfig(t.TempDir()))
+	app := newTestApp(t).Frontend(frontendConfig(t.TempDir()))
 	if err := app.Freeze(t.Context()); err != nil {
 		t.Fatal(err)
 	}
@@ -77,7 +113,7 @@ func TestDefaultSignInBrandMatchesSiteSettings(t *testing.T) {
 func TestFrontendDefaultsToEmbeddedBuild(t *testing.T) {
 	t.Setenv("AULA_FRONTEND_DIR", "")
 	t.Setenv("AULA_FRONTEND_URL", "")
-	app := aula.New().Frontend(frontendConfig(t.TempDir()))
+	app := newTestApp(t).Frontend(frontendConfig(t.TempDir()))
 	if err := app.Freeze(context.Background()); err != nil {
 		t.Fatal(err)
 	}
@@ -107,7 +143,7 @@ func TestFrontendAutoDiscoversHostExtensions(t *testing.T) {
 		}
 	}
 
-	app := aula.New().Frontend(frontendConfig(root))
+	app := newTestApp(t).Frontend(frontendConfig(root))
 	if err := app.Freeze(context.Background()); err != nil {
 		t.Fatal(err)
 	}
